@@ -2,7 +2,6 @@ import jwt                    from 'jsonwebtoken'
 import GLOBAL                 from '@config/global.config'
 import { AUTH_KEY }           from '@common/constant'
 import { Code }               from '@common/constant/enum'
-import { cache }              from '@common/util/cache'
 
 import asyncHandler           from '@common/middleware/async-handler'
 import ErrorResponse          from '@common/util/error-response'
@@ -25,26 +24,17 @@ const protect = asyncHandler(async (req: any, res, next) => {
 
   try {
     const decoded = jwt.verify(token, GLOBAL.JWT_SECRET as string) as { id: string; tokenVersion: number }
-    const cacheKey = `user:${decoded.id}`
-
-    let user = cache.get(cacheKey)
-
-    if (!user) {
-      user = await AuthUser.findById(decoded.id).populate('role').select('-password').lean()
-
-      if (!user) {
-        return next(ErrorResponse.localized((res.statusCode = Code.UNAUTHORIZED), 'UNAUTHORIZED', 'server.response.error.status_401'))
-      }
-
-      if (user && user.role && typeof user.role === 'object') {
-        ;(user as any)._role = user.role
-        ;(user as any).role = (user as any)._role.name
-        ;(user as any).roleActions = Array.isArray((user as any)._role.actions) ? (user as any)._role.actions : []
-      } else {
-        ;(user as any).roleActions = []
-      }
-      cache.set(cacheKey, user, 5 * 60 * 1000)
+    if (!Number.isInteger(decoded.tokenVersion)) throw new Error('Invalid session version')
+    // Read authoritative status/version/role on every request. Process-local
+    // caches cannot safely revoke sessions across multiple server instances.
+    const user = await AuthUser.findById(decoded.id).populate('role').select('-password').lean()
+    if (!user || user.archivedAt || user.deletedAt) {
+      return next(ErrorResponse.localized(Code.UNAUTHORIZED, 'UNAUTHORIZED', 'server.response.error.status_401'))
     }
+    const populatedRole = user.role as any
+    ;(user as any)._role = populatedRole
+    ;(user as any).role = populatedRole?.name
+    ;(user as any).roleActions = populatedRole && !populatedRole.archivedAt && Array.isArray(populatedRole.actions) ? populatedRole.actions : []
 
     if (user.status !== 'active') {
       return next(ErrorResponse.localized(Code.UNAUTHORIZED, 'ACCOUNT_DELETED', 'server.response.error.account_deleted'))

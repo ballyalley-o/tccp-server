@@ -3,7 +3,7 @@ import geocoder                                    from '@config/geocoder.config
 import slugify                                     from 'slugify'
 import goodlog                                     from 'good-logs'
 import { MODULE, MODULE_KEY }                      from '@config/module.config'
-import { BOOTCAMP_CONFIG }                         from '@module/bootcamp/bootcamp.module'
+import { BOOTCAMP_CONFIG }                         from '@module/bootcamp/bootcamp.config'
 import { DATABASE_INDEX }                          from '@db'
 import { RESPONSE, CAREER_OPTION, SCHEMA, LOCALE } from '@common/constant'
 import { REGEX }                                   from '@common/constant/regex'

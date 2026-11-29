@@ -6,6 +6,9 @@ import { advancedResult }               from '@common/middleware'
 import { authorizeAction }              from '@common/security/guard'
 import { protect }                      from '@common/security/protect'
 
+import { input, profile } from '@module/auth/auth/security-input'
+import { mutationOrigin } from '@module/admin/admin.console/route'
+
 const router = Router({ mergeParams: true })
 
 router.get(
@@ -25,9 +28,9 @@ router.get(
   AuthUserController.getUsers
 )
 router.get(PathDir.ID, protect, authorizeAction('manage:user'), AuthUserController.getUser)
-router.post(PathDir.ROOT, protect, authorizeAction('create:user'), AuthUserController.createUser)
-router.put(PathDir.ID, protect, authorizeAction('update:user'), AuthUserController.updateUser)
-router.delete(PathDir.ID, protect, authorizeAction('delete:user'), AuthUserController.deleteUser)
+router.post(PathDir.ROOT, protect, authorizeAction('manage:any'), (_req, res) => { res.status(409).json({ success: false, message: 'Use student registration or the audited trainer invitation workflow' }) })
+router.put(PathDir.ID, protect, authorizeAction('update:user'), mutationOrigin, input(profile), AuthUserController.updateUser)
+router.delete(PathDir.ID, protect, authorizeAction('manage:any'), (_req, res) => { res.status(409).json({ success: false, message: 'Use audited account suspension; permanent deletion is unavailable' }) })
 
 router.put(PathDir.UPLOAD_AVATAR, protect, AuthUserController.uploadUserAvatar)
 

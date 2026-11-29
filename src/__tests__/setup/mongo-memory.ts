@@ -8,7 +8,7 @@ if (typeof jest !== 'undefined' && typeof jest.setTimeout === 'function') {
 let mongoServer: MongoMemoryServer | null = null
 
 export const connect = async () => {
-        mongoServer = await MongoMemoryServer.create()
+        mongoServer = await MongoMemoryServer.create({ binary: { version: process.env.MONGOMS_VERSION || '7.0.14' }, instance: { storageEngine: 'wiredTiger' } })
   const uri         = mongoServer.getUri()
   await mongoose.connect(uri, {})
 }

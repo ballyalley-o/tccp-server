@@ -14,6 +14,10 @@ module.exports = {
   },
   extensionsToTreatAsEsm: ['.ts'],
   moduleNameMapper      : {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+    '^@i18n$': '<rootDir>/src/shared/i18n/src/index.ts',
+    '^@i18n/(.*)$': '<rootDir>/src/shared/i18n/src/$1',
+    '^@i18n-tool/(.*)$': '<rootDir>/src/shared/i18n/tool/$1',
     '^@config(.*)$'    : '<rootDir>/src/config$1',
     '^@module(.*)$'    : '<rootDir>/src/module$1',
     '^@common(.*)$'    : '<rootDir>/src/common$1',

@@ -16,9 +16,10 @@ router.get(
   AuthRoleController.getRoles
 )
 router.get(PathDir.ID, AuthRoleController.getRole)
-router.post(PathDir.ROOT, protect, authorizeAction('create:role'), AuthRoleController.createRole)
-router.put(PathDir.ID, protect, authorizeAction('update:role'), AuthRoleController.updateRole)
-router.delete(PathDir.ID, protect, authorizeAction('delete:role'), AuthRoleController.deleteRole)
+const unavailable: import('express').RequestHandler = (_req, res) => { res.status(409).json({ success: false, message: 'Role definitions are deployment-managed; use admin user role assignment' }) }
+router.post(PathDir.ROOT, protect, authorizeAction('manage:any'), unavailable)
+router.put(PathDir.ID, protect, authorizeAction('manage:any'), unavailable)
+router.delete(PathDir.ID, protect, authorizeAction('manage:any'), unavailable)
 
 /**
  * @path - {baseUrl}/api/{apiVer}/auth/role/...

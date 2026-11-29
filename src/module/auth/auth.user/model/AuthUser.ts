@@ -8,7 +8,6 @@ import { SECURITY }                                 from '@config/security.confi
 import { DATABASE_INDEX }                           from '@db'
 import { SCHEMA, USER_STATUS, DEFAULT_USER_STATUS } from '@common/constant'
 import { REGEX }                                    from '@common/constant/regex'
-import { oneDayFromNow }                            from '@common/constant/max-age'
 
 import AdminAudit from '@module/admin/admin.audit/model/AdminAudit'
 const TAG = MODULE_KEY.AUTH_USER
@@ -41,6 +40,8 @@ const AuthUserSchema = new Schema<IAuthUser>(
       type    : String,
       required: [true, SCHEMA.EMAIL],
       unique  : true,
+      lowercase: true,
+      trim: true,
       match   : [REGEX.EMAIL, SCHEMA.EMAIL]
     },
     password: {
@@ -91,11 +92,17 @@ const AuthUserSchema = new Schema<IAuthUser>(
       type   : Number,
       default: 0
     },
-    resetPasswordToken : String,
-    resetPasswordExpire: Date
+    resetPasswordToken : { type: String, select: false },
+    resetPasswordExpire: { type: Date, select: false }
   },
   {
-    toJSON    : { virtuals: true },
+    toJSON    : { virtuals: true, transform: (_doc, value: any) => {
+      delete value.password
+      delete value.resetPasswordToken
+      delete value.resetPasswordExpire
+      delete value.tokenVersion
+      return value
+    } },
     toObject  : { virtuals: true },
     collection: TAG,
     timestamps: true
@@ -123,11 +130,10 @@ AuthUserSchema.methods.matchPassword = async function (enteredPassword: string) 
 }
 
 AuthUserSchema.methods.getResetPasswordToken = function () {
-  //TODO: refactor this to bcrypt
-  const resetToken = crypto.randomBytes(20).toString()
+  const resetToken = crypto.randomBytes(32).toString('hex')
 
   this.resetPasswordToken  = crypto.createHash(SECURITY.CRYPTO.HASH_256).update(resetToken).digest(SECURITY.HEX)
-  this.resetPasswordExpire = oneDayFromNow
+  this.resetPasswordExpire = new Date(Date.now() + 60 * 60 * 1000)
 
   return resetToken
 }

@@ -1,5 +1,4 @@
 import { Schema, model }  from 'mongoose'
-import { DATABASE_INDEX } from '@db'
 import { MODULE_KEY }     from '@config/module.config'
 import { PERMISSION }     from '@config/permission.config'
 
@@ -35,7 +34,6 @@ const AuthRoleSchema: Schema = new Schema<IAuthRole>(
   }
 )
 
-AuthRoleSchema.index(DATABASE_INDEX.ROLE)
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
